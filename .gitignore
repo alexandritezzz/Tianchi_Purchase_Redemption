@@ -1,10 +1,13 @@
 **/__pycache__/
-
-**/output_*/
+*.log
+Thumbs.db
+.DS_Store
 
 **/.vscode/
-
-**/grid_search_*/
+**/.workbuddy/
+**/.trae/
+**/.screenshots/
+**/.codebuddy/
 
 /comp_predict_table.csv
 /date_label.csv
@@ -12,3 +15,11 @@
 /mfd_day_share_interest.csv
 /user_balance_table.csv
 /user_profile_table.csv
+
+/AGENTS.md
+
+**/output_*/
+**/grid_search_*/
+**/*_test/*result*/
+
+
