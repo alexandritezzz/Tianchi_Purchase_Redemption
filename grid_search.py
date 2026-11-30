@@ -6,7 +6,13 @@ from itertools import product
 import json
 from pathlib import Path
 import pandas as pd
-from data_processing import DATA_DIR, TRAIN_END, load_daily_data, make_training_samples
+from data_processing import (
+    DATA_DIR,
+    TARGETS,
+    TRAIN_END,
+    load_daily_data,
+    make_training_samples,
+)
 from forecast import BACKTEST_ORIGINS, MODEL_PARAMS, run_backtests
 
 # 修改候选列表即可调整默认搜索范围；所有组合使用相同的月度回测窗口。
@@ -58,7 +64,7 @@ def main():
     # 数据读取、特征工程只执行一次，所有参数组合复用相同样本。
     print(f"共 {len(combinations)} 组参数；输出目录：{output_dir}")
     daily = load_daily_data(data_dir=args.data_dir, train_end=TRAIN_END)
-    X, y, metadata = make_training_samples(daily)
+    samples = {task: make_training_samples(daily, task) for task in TARGETS}
     results = []
     best_score = float("inf")
 
@@ -71,7 +77,7 @@ def main():
         )
         print(f"\n[{trial}/{len(combinations)}] {overrides}")
         metrics = run_backtests(
-            daily, X, y, metadata, model_params=params, output_dir=trial_dir
+            daily, samples, model_params=params, output_dir=trial_dir
         )
         columns = ["purchase_mape", "redeem_mape", "weighted_mape_proxy"]
         scores = metrics.loc[metrics["model"] == "LightGBM", columns].mean()

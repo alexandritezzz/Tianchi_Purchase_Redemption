@@ -30,7 +30,7 @@ MODEL_PARAMS = {
     "objective": "regression_l1",
     "n_estimators": 150,
     "learning_rate": 0.03,
-    "num_leaves": 10,
+    "num_leaves": 7,
     "max_depth": 3,
     "min_child_samples": 300,
     "colsample_bytree": 0.85,
@@ -49,9 +49,17 @@ BACKTEST_ORIGINS = [
 ]
 
 
-def fit_models(X, y, model_params=None):
+def fit_models(samples, model_params=None, label_date_end=None):
+    """samples：{task: (X, y, metadata)}，各任务使用各自的特征列表。"""
     models = {}
     for target in TARGETS:
+        X, y, metadata = samples[target]
+
+        if label_date_end is not None:
+            # 关键：训练样本的全部标签必须已在 origin 时点可见。
+            train_mask = metadata["label_date"] <= label_date_end
+            X, y = X.loc[train_mask], y.loc[train_mask]
+
         model = lgb.LGBMRegressor(
             **(MODEL_PARAMS if model_params is None else model_params)
         )
@@ -60,22 +68,40 @@ def fit_models(X, y, model_params=None):
     return models
 
 
-def predict_amounts(models, features, alpha=0.25):
-    prediction = pd.DataFrame(index=features.index)
+# def predict_amounts(models, features, alpha={"purchase": 0.75, "redeem": 0.1}):
+#     prediction = pd.DataFrame(index=features.index)
+#     for target in TARGETS:
+#         correction = models[target].predict(features)
+#         correction = np.clip(correction, -3.0, 3.0)
+
+#         baseline = features[f"{target}_baseline"].to_numpy()
+#         model_values = np.maximum(
+#             np.expm1(np.log1p(baseline) + correction),
+#             0.0,
+#         )
+#         prediction[target] = (1.0 - alpha[target]) * baseline + alpha[target] * model_values
+#     return prediction
+
+def predict_amounts(models, features):
+    """features：{task: 该任务的预测特征}。"""
+    prediction = pd.DataFrame(index=features[TARGETS[0]].index)
 
     for target in TARGETS:
-        correction = models[target].predict(features)
-        correction = np.clip(correction, -3.0, 3.0)
+        frame = features[target]
 
-        baseline = features[f"{target}_baseline"].to_numpy()
+        correction = models[target].predict(frame)
+        correction = np.clip(correction, -2.0, 2.0)
+
+        baseline = frame[f"{target}_baseline"].to_numpy()
         model_values = np.maximum(
             np.expm1(np.log1p(baseline) + correction),
             0.0,
         )
 
-        prediction[target] = (1.0 - alpha) * baseline + alpha * model_values
+        prediction[target] = model_values
 
     return prediction
+
 
 
 # 回测指标
@@ -106,7 +132,7 @@ def evaluate(truth, prediction):
     return result
 
 
-def run_backtests(daily, X, y, metadata, model_params=None, output_dir=None):
+def run_backtests(daily, samples, model_params=None, output_dir=None):
     output_dir = Path(OUTPUT_DIR if output_dir is None else output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     metrics = []
@@ -117,20 +143,17 @@ def run_backtests(daily, X, y, metadata, model_params=None, output_dir=None):
         if forecast_end > daily.index.max():
             continue
 
-        # 关键：训练样本的全部标签必须已在 origin 时点可见。
-        train_mask = metadata["label_date"] <= origin
+        models = fit_models(samples, model_params=model_params, label_date_end=origin)
 
-        models = fit_models(
-            X.loc[train_mask], y.loc[train_mask], model_params=model_params
-        )
-
-        features = make_forecast_features(daily, origin)
-        truth = daily.loc[features.index, TARGETS]
+        features = {
+            target: make_forecast_features(daily, origin, target) for target in TARGETS
+        }
+        truth = daily.loc[features[TARGETS[0]].index, TARGETS]
         prediction = predict_amounts(models, features)
 
         baseline = pd.DataFrame(
-            {target: features[f"{target}_baseline"] for target in TARGETS},
-            index=features.index,
+            {target: features[target][f"{target}_baseline"] for target in TARGETS},
+            index=truth.index,
         )
 
         for model_name, values in [
@@ -191,14 +214,18 @@ def main():
         f"数据范围：{daily.index.min():%Y-%m-%d}，至 {daily.index.max():%Y-%m-%d}，共 {len(daily)} 天"
     )
 
-    X, y, metadata = make_training_samples(daily)
-    print(f"训练样本形状：{X.shape}")
+    # 各任务使用各自的特征列表，分别构造样本。
+    samples = {task: make_training_samples(daily, task) for task in TARGETS}
+    for task in TARGETS:
+        print(f"训练样本形状（{task}）：{samples[task][0].shape}")
 
-    run_backtests(daily, X, y, metadata)
+    run_backtests(daily, samples)
 
     # 截止 8 月 31 日，使用全部已知标签重新训练。
-    final_models = fit_models(X, y)
-    future_features = make_forecast_features(daily, TRAIN_END)
+    final_models = fit_models(samples)
+    future_features = {
+        task: make_forecast_features(daily, TRAIN_END, task) for task in TARGETS
+    }
     prediction = predict_amounts(final_models, future_features)
 
     submission = pd.DataFrame(
@@ -227,9 +254,11 @@ def main():
     for target, model in final_models.items():
         model.booster_.save_model(str(OUTPUT_DIR / f"{target}_lightgbm.txt"))
 
+        # 各任务的特征列表不同，重要性按该任务的训练样本列输出。
+        feature_columns = samples[target][0].columns
         importance = pd.DataFrame(
             {
-                "feature": X.columns,
+                "feature": feature_columns,
                 "gain": model.booster_.feature_importance(importance_type="gain"),
             }
         ).sort_values("gain", ascending=False)
@@ -241,7 +270,9 @@ def main():
         "horizon": HORIZON,
         "lookback": LOOKBACK,
         "model_params": MODEL_PARAMS,
-        "feature_columns": X.columns.tolist(),
+        "feature_columns": {
+            task: samples[task][0].columns.tolist() for task in TARGETS
+        },
     }
     with open(OUTPUT_DIR / "config.json", "w", encoding="utf-8") as file:
         json.dump(config, file, ensure_ascii=False, indent=2)
