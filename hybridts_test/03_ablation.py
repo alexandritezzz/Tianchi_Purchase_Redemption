@@ -103,7 +103,7 @@ def run(train_df, yearly=True, depth_grid=(3,)):
 
 
 def main():
-    daily = load_daily_data(ROOT, TRAIN_END)
+    daily = load_daily_data(ROOT / "data", TRAIN_END)
     rows = []
 
     print("=== 实验 1：yearly_seasonality=False ===", flush=True)

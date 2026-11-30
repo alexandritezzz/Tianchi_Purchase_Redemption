@@ -12,7 +12,8 @@ from features import (
     make_origin_features,
 )
 
-DATA_DIR = Path(".")
+# 数据目录固定为项目根目录下的 data/，不依赖运行时的工作目录。
+DATA_DIR = Path(__file__).resolve().parent / "data"
 TRAIN_END = pd.Timestamp("2014-08-31")
 
 

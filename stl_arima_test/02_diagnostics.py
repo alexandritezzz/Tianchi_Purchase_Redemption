@@ -214,7 +214,7 @@ def plot_backtest(detail, origin="2014-07-31"):
 
 
 def main():
-    daily = load_daily_data(ROOT, TRAIN_END)
+    daily = load_daily_data(ROOT / "data", TRAIN_END)
     detail = load_detail()
 
     split = horizon_blocks(detail)

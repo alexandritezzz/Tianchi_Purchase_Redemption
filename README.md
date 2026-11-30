@@ -2,7 +2,7 @@
 
 1. 数据集：天池比赛-Purchase Redemption
 
-2. 拉取仓库后需解压 `Purchase Redemption Data.zip` 并将其中的文件全部放到根目录（需要这一步额外操作的原因是，一个csv超过100MB，无法直接上传到Github）
+2. 拉取仓库后需解压 `Purchase Redemption Data.zip` 并将其中的文件全部放到 /data 目录（一个csv超过100MB，无法直接上传到Github）
 
 3. 赛事要求和笔记：`天池.md` 
 
@@ -16,14 +16,12 @@ pip install -r requirements.txt
 
 # 脚本说明
 
-- `data_processing.py`
+- `data_processing.py`、`features.py`、`task_features.py`
     - 读取和校验数据，按日汇总，合并利率。
-    - 构造特征及训练样本，定义共享的数据配置。
-
+    - 构造特征训练样本，定义特征列表。
 - `forecast.py`
     - 调用数据处理函数，完成模型训练、月度回测、预测及结果导出。
     - 在项目根目录运行 `python forecast.py`，结果保存到 `output_时间戳` 目录。无需单独运行 `data_processing.py`。
-
 - `python grid_search.py`。
     - 网格调参工具，默认搜索脚本中 `PARAM_GRID` 定义的 8 组组合，只回测，不生成提交文件，也不会更新 `forecast.py` 中的参数组合
     - 输出目录为 `grid_search_时间戳`，每组的参数及回测详情保存在 `trial_编号` 中；汇总结果为 `grid_search_results.csv`，最佳完整模型参数为 `best_params.json`。

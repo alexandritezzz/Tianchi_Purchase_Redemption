@@ -139,7 +139,7 @@ def prophet_in_log_space(origins=None):
     from prophet import Prophet
 
     origins = origins or [pd.Timestamp("2014-05-31"), pd.Timestamp("2014-06-30"), pd.Timestamp("2014-07-31")]
-    daily = load_daily_data(ROOT, TRAIN_END)
+    daily = load_daily_data(ROOT / "data", TRAIN_END)
     rows = []
     for origin in origins:
         idx = pd.date_range(origin + pd.Timedelta(days=1), periods=30, freq="D")
@@ -167,7 +167,7 @@ def prophet_in_log_space(origins=None):
 
 
 def main():
-    daily = load_daily_data(ROOT, TRAIN_END)
+    daily = load_daily_data(ROOT / "data", TRAIN_END)
     detail = load_detail()
 
     print("=== A. MAPE 随 horizon 变化（30 天预测窗口内分段）===")

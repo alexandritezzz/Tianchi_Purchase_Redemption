@@ -267,7 +267,7 @@ def part_c(daily):
 
 
 def main():
-    daily = load_daily_data(ROOT, TRAIN_END)
+    daily = load_daily_data(ROOT / "data", TRAIN_END)
     part_a(daily, pd.Timestamp("2014-07-31"))
     part_b(daily)
     part_c(daily)

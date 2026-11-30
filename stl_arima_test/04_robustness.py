@@ -32,7 +32,7 @@ from stl_arima import forecast_stl  # noqa: E402
 
 
 def main():
-    daily = load_daily_data(ROOT, TRAIN_END)
+    daily = load_daily_data(ROOT / "data", TRAIN_END)
     X, y, metadata = make_training_samples(daily)
 
     metric_rows = []

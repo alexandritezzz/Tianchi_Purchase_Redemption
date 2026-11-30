@@ -38,7 +38,7 @@ def compose_with_level(parts, level_fc):
 
 
 def main():
-    daily = load_daily_data(ROOT, TRAIN_END)
+    daily = load_daily_data(ROOT / "data", TRAIN_END)
     rows = []
 
     for origin in ORIGINS:

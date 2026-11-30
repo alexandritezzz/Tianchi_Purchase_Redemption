@@ -53,7 +53,7 @@ CANDIDATES = {
 
 
 def main():
-    daily = load_daily_data(ROOT, TRAIN_END)
+    daily = load_daily_data(ROOT / "data", TRAIN_END)
     print(f"数据范围 {daily.index.min():%Y-%m-%d} ~ {daily.index.max():%Y-%m-%d}，{len(daily)} 天")
 
     X, y, metadata = make_training_samples(daily)

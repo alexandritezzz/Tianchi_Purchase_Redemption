@@ -108,7 +108,7 @@ CONFIGS = {
 
 
 def main():
-    daily = load_daily_data(ROOT, TRAIN_END)
+    daily = load_daily_data(ROOT / "data", TRAIN_END)
     rows = []
 
     for origin in ORIGINS:
