@@ -50,7 +50,9 @@ BACKTEST_ORIGINS = [
 
 
 def fit_models(samples, model_params=None, label_date_end=None):
-    """samples：{task: (X, y, metadata)}，各任务使用各自的特征列表。"""
+    """训练模型
+    samples：{task: (X, y, metadata)}，各任务使用各自的特征列表。
+    """
     models = {}
     for target in TARGETS:
         X, y, metadata = samples[target]
@@ -67,7 +69,7 @@ def fit_models(samples, model_params=None, label_date_end=None):
         models[target] = model
     return models
 
-
+# 基线和预测模型加权混合的版本
 # def predict_amounts(models, features, alpha={"purchase": 0.75, "redeem": 0.1}):
 #     prediction = pd.DataFrame(index=features.index)
 #     for target in TARGETS:
@@ -103,15 +105,24 @@ def predict_amounts(models, features):
     return prediction
 
 
+# 控制台打印用的短表头；csv 中仍保留完整列名。
+METRIC_LABELS = {
+    "purchase_mape": "p_mape",
+    "purchase_over_30pct_days": "p_over30",
+    "purchase_zero_actual_days": "p_zero",
+    "redeem_mape": "r_mape",
+    "redeem_over_30pct_days": "r_over30",
+    "redeem_zero_actual_days": "r_zero",
+    "weighted_mape_proxy": "w_mape",
+}
+
 
 # 回测指标
 def evaluate(truth, prediction):
     result = {}
-
     for target in TARGETS:
         actual = truth[target].to_numpy(dtype=float)
         predicted = prediction[target].to_numpy(dtype=float)
-
         # 若真实值为零，普通相对误差没有定义。
         # 对这类日期不计算相对指标，并明确记录数量。
         nonzero = actual > 0
@@ -124,8 +135,7 @@ def evaluate(truth, prediction):
         result[f"{target}_over_30pct_days"] = int((relative_error > 0.30).sum())
         result[f"{target}_zero_actual_days"] = int((~nonzero).sum())
 
-    # 只是参照官方权重构造的误差代理，越小越好。
-    # 不是官方积分。
+    # 只是参照官方权重构造的误差代理，越小越好。不是官方积分。
     result["weighted_mape_proxy"] = (
         0.45 * result["purchase_mape"] + 0.55 * result["redeem_mape"]
     )
@@ -183,13 +193,18 @@ def run_backtests(daily, samples, model_params=None, output_dir=None):
     )
 
     print("\n月度回测结果：")
-    print(metrics.to_string(index=False, float_format="%.4f"))
+    print(
+        metrics.rename(columns=METRIC_LABELS).to_string(
+            index=False, float_format="%.4f"
+        )
+    )
 
     summary = metrics.groupby("model")[
         ["purchase_mape", "redeem_mape", "weighted_mape_proxy"]
     ].mean()
 
-    print("\n回测平均误差，越小越好：")
+    print("\n回测平均误差，越小越好（p=申购 r=赎回 w=加权）：")
+    # print(summary.rename(columns=METRIC_LABELS).to_string(float_format="%.4f"))
     print(summary.to_string(float_format="%.4f"))
 
     if (
@@ -277,9 +292,9 @@ def main():
     with open(OUTPUT_DIR / "config.json", "w", encoding="utf-8") as file:
         json.dump(config, file, ensure_ascii=False, indent=2)
 
-    print(f"\n提交文件已生成：{submission_path}")
-    print("\n预测前 5 行，金额单位为分：")
-    print(submission.head().to_string(index=False))
+    # print(f"\n提交文件已生成：{submission_path}")
+    # print("\n预测前 5 行，金额单位为分：")
+    # print(submission.head().to_string(index=False))
 
 
 if __name__ == "__main__":

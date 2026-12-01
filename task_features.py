@@ -121,6 +121,7 @@ TASK_FEATURES = {
         # "origin_weekday",
         "origin_month",
         "origin_day",
+        
         # purchase 历史
         # "purchase_lag_0",
         # "purchase_lag_1",
@@ -131,12 +132,13 @@ TASK_FEATURES = {
         # "purchase_mean_7",
         # "purchase_mean_14",
         # "purchase_mean_28",
-        "purchase_mean_56",
+        # "purchase_mean_56",
         # "purchase_cv_7",
         # "purchase_cv_14",
         # "purchase_cv_28",
         "purchase_cv_56",
         "purchase_trend_14",
+        
         # redeem 历史
         # "redeem_lag_0",
         # "redeem_lag_1",
@@ -153,6 +155,7 @@ TASK_FEATURES = {
         "redeem_cv_28",
         "redeem_cv_56",
         # "redeem_trend_14",
+        
         # 用户行为
         # "direct_purchase_last",
         # "direct_purchase_mean_7",
@@ -174,6 +177,7 @@ TASK_FEATURES = {
         # "recorded_users_mean_28",
         "consume_share_28",
         # "income_share_28",
+        
         # 利率
         # "yield_mfd_daily_yield_last",
         # "yield_mfd_daily_yield_mean_7",
@@ -190,21 +194,22 @@ TASK_FEATURES = {
         # "shibor_Interest_2_W_last",
         "shibor_Interest_2_W_mean_7",
         # "shibor_Interest_2_W_change_7",
-        "shibor_Interest_1_M_last",
+        # "shibor_Interest_1_M_last",
         # "shibor_Interest_1_M_mean_7",
         # "shibor_Interest_1_M_change_7",
         # "shibor_Interest_3_M_last",
         "shibor_Interest_3_M_mean_7",
-        "shibor_Interest_3_M_change_7",
+        # "shibor_Interest_3_M_change_7",
         # "shibor_Interest_6_M_last",
         "shibor_Interest_6_M_mean_7",
-        "shibor_Interest_6_M_change_7",
+        # "shibor_Interest_6_M_change_7",
         # "shibor_Interest_9_M_last",
         # "shibor_Interest_9_M_mean_7",
         # "shibor_Interest_9_M_change_7",
         # "shibor_Interest_1_Y_last",
         # "shibor_Interest_1_Y_mean_7",
         # "shibor_Interest_1_Y_change_7",
+        
         # 目标日日历
         "horizon",
         "target_weekday",
@@ -217,6 +222,7 @@ TASK_FEATURES = {
         "target_days_to_month_end",
         # "target_is_first_week",
         # "target_is_last_week",
+        
         # 另一目标的基线
         "purchase_baseline",
     ],
