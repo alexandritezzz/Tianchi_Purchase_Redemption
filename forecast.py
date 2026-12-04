@@ -92,15 +92,16 @@ def predict_amounts(models, features):
         frame = features[target]
 
         correction = models[target].predict(frame)
-        correction = np.clip(correction, -2.0, 2.0)
+        correction = np.clip(correction, -3.0, 3.0)
 
         baseline = frame[f"{target}_baseline"].to_numpy()
         model_values = np.maximum(
             np.expm1(np.log1p(baseline) + correction),
             0.0,
         )
-
         prediction[target] = model_values
+        # to bypass corrcetion
+        # prediction[target] = baseline
 
     return prediction
 

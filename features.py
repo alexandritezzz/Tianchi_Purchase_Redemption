@@ -62,7 +62,6 @@ def make_origin_features(daily, origin, task=None):
         features[f"{column}_last"] = np.log1p(series.iloc[-1])
         features[f"{column}_mean_7"] = np.log1p(series.iloc[-7:].mean())
         features[f"{column}_mean_28"] = np.log1p(series.iloc[-28:].mean())
-        # features['balance_mean_28'] = np.log1p(series.iloc[-28:].mean())
 
     features["consume_share_28"] = history["consume"].iloc[-28:].sum() / max(
         history["redeem"].iloc[-28:].sum(), 1.0
@@ -85,13 +84,13 @@ def make_origin_features(daily, origin, task=None):
         weekday_baselines[weekday] = {}
 
         for target in TARGETS:
-            recent_28 = history[target].iloc[-28:]
+            recent_14 = history[target].iloc[-14:]
             recent_56 = history[target].iloc[-56:]
 
-            mean_28 = recent_28.loc[recent_28.index.dayofweek == weekday].mean()
+            mean_14 = recent_14.loc[recent_14.index.dayofweek == weekday].mean()
             mean_56 = recent_56.loc[recent_56.index.dayofweek == weekday].mean()
 
-            baseline = 0.7 * mean_28 + 0.3 * mean_56
+            baseline = 0.7 * mean_14 + 0.3 * mean_56
             weekday_baselines[weekday][target] = max(float(baseline), 0.0)
 
     return features, weekday_baselines
