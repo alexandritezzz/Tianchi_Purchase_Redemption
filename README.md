@@ -4,38 +4,72 @@
 
 ## 当前项目方法
 
-正式入口为 `correction.py`：复用 `forecast.py` 的 LightGBM 基础预测，依次应用假期四阶段校准和逐日百分比修正。当前配置沿用 `calendar_reference_calibration_test` 最新结果（±1% 偏移已归零），保留两层取整：阶段结果先取整到分，再应用每日百分比并取整。`forecast.py` 保持原样，单独运行仍只输出基础模型结果。
+正式入口为 `correction.py`：复用 `forecast.py` 的 LightGBM 基础预测，依次应用假期四阶段校准和逐日百分比修正。当前配置沿用 `calendar_reference_calibration_test` 最新结果（±1% 偏移已归零），保留两层取整：阶段结果先取整到分，再应用每日百分比并取整。`forecast.py` 单独运行仍只输出基础模型结果；其输出目录固定在仓库根目录，不依赖启动位置。
 
 在根目录执行：
 
 ```powershell
-& "$env:USERPROFILE/miniconda3/envs/mlexpfin/python.exe" -B correction.py
+python -B correction.py
 ```
 
 结果写入新的 `output_correction_时间戳/`，其中 `tc_comp_predict_table.csv` 为正式提交：无表头，30 行，依次为日期、申购、赎回，金额单位为整数分。`september_predictions.tsv` 记录阶段金额、每日百分比和最终金额；`correction_config.json` 为本次逐日配置快照；`phase/` 保存阶段配置、历史回测、系数和阶段提交。可用 `--run-name 名称` 指定结果目录后缀。
 
 | 文件 | 用途 |
 |---|---|
-| `correction.py` | 完整预测与修正入口，复用基础训练函数 |
+| `correction.py` | 假期阶段校准、回测和逐日修正的统一入口，复用基础训练函数 |
 | `correction_config.json` | 30 天申购/赎回的 `offset_percent`；10 表示上调 10%，0 表示保持阶段金额；`phase_config` 相对本配置文件定位 |
-| `holiday_phase_calibration.py` | 阶段预测与回测；可单独运行，输出 `output_phase_时间戳/` |
 | `holiday_phase_config.json` | 四阶段先验、方向、幅度和手工覆盖值 |
-| `calibration.py` | 阶段划分、系数估计和比例校准 |
 | `holiday_calendar.py` | 从中心日距离实验迁入的短假日历；未向基础模型追加距离特征 |
 
 只调整每日百分比时可复用已有阶段提交：
 
 ```powershell
-& "$env:USERPROFILE/miniconda3/envs/mlexpfin/python.exe" -B correction.py --base output_correction_上次运行/phase/tc_comp_predict_table.csv --run-name manual_01
+python -B correction.py --base output_correction_上次运行/phase/tc_comp_predict_table.csv --run-name manual_01
 ```
 
-`--config` 可指定另一份逐日配置。修改阶段配置后，运行完整入口重新生成阶段结果。正式运行不依赖实验目录及其 CSV；迁移复核通过后，三个对应实验目录及 `backup/` 已移入系统回收站。过程与历史依据见 [日历参考校准记录](日历参考校准记录.md)、[假期阶段校准记录](假期阶段校准记录.md)、[假期中心日距离记录](假期中心日距离记录.md)。百分比来自参考提交校准，与参考的距离不代表真实预测误差或线上分数。
+只运行阶段校准和回测时，使用 `--phase-only`，产物写入 `output_phase_时间戳/`。
+
+```powershell
+python -B correction.py --phase-only
+```
+
+`--config` 可按模式指定逐日配置或阶段配置。完整流程直接使用取整后的阶段金额做逐日修正，同时导出阶段提交供复用。同名产物内容不同时，需指定新的 `--run-name`。正式运行不依赖实验目录及其 CSV；迁移复核通过后，三个对应实验目录及 `backup/` 已移入系统回收站。过程与历史依据见 [日历参考校准记录](日历参考校准记录.md)、[假期阶段校准记录](假期阶段校准记录.md)、[假期中心日距离记录](假期中心日距离记录.md)。百分比来自参考提交校准，与参考的距离不代表真实预测误差或线上分数。
 
 2026-12-07 迁移验证：完整重训后的阶段与最终提交分别与原阶段归档、最新 `to_160_clip_3` 结果的全部 60 个金额一致。验证产物见 [提交文件](output_correction_migration_20261207/tc_comp_predict_table.csv)。
 
 ## 数据准备
 
-拉取仓库后解压 `Purchase Redemption Data.zip`，把其中 csv 全部放到 `data/`（单个 csv 超过 100MB，未直接上传）。依赖见 `requirements.txt`（Python 3.12）。
+仓库已包含原始数据压缩包、绘图参考提交和当前结果归档，不需要本机用户名、固定 Conda 安装路径或相邻工程。使用 Python 3.12，在已激活的独立环境中执行：
+
+```powershell
+python -m pip install -r requirements.txt
+python -B prepare_data.py
+python -B correction.py
+```
+
+本机继续使用现有 `mlexpfin` 环境即可；其他主机可自行创建 Conda 或 venv 环境，环境名不限。`prepare_data.py` 以脚本位置定位压缩包和 `data/`，只解压缺少的文件，保留所有已有 CSV。原始 CSV 不纳入 Git，同步仓库中的 `Purchase Redemption Data.zip` 后即可准备数据。
+
+### 绘图与跨主机验证
+
+```powershell
+python -B plot_compare_test/plot_compare.py
+python -B plot_compare_test/plot_compare_similarity_minmax.py
+python -B holiday_compare_test/plot_holiday_compare.py
+python -B portability_test/verify.py
+```
+
+对比图默认读取仓库内 `plot_compare_test/reference_submissions/` 的两份参考 CSV，保留原来的标签、顺序和比较方式。`TIANCHI_REFERENCE_DIR` 仅作为显式可选覆盖，兼容已有外部参考工程；正常运行不需要设置。所有脚本按自身位置定位输入和输出，可以从其他工作目录启动。
+
+`portability_test/verify.py` 会新建隔离副本，仅复制 Git 跟踪及未忽略的项目文件，从数据包准备数据；清除外部参考环境变量，并禁止验证子进程访问原工作区和相邻参考工程。它执行主流程、基础模型、阶段入口及各绘图模式，并逐项比较当前归档的 60 个预测金额。结果、提交 CSV 和日志保留在被 Git 忽略的 `portability_test/runs/`，不覆盖现有输出。此验证使用当前解释器，不替代其他操作系统上的实际运行验证。
+
+### 分析 Notebook（可选）
+
+```powershell
+python -m pip install -r requirements-notebook.txt
+python -B portability_test/verify.py --notebook
+```
+
+在 IDE 或 Jupyter 中选择当前环境的 Python 内核，从仓库根目录打开 `数据可视化与特征分析.ipynb`。数据包不包含额外的 `date_label.csv`；缺少时只跳过该项额外核验，仍执行原始流水的校验和全部分析；本机已有该文件时继续逐日核对。字体按系统可用字体选择，未安装中文字体的主机需自行补充字体以完整显示中文。
 
 ## 基础模型架构
 
@@ -98,6 +132,3 @@ LightGBM × 2（purchase / redeem 各一个，各用一份特征白名单）
 | `features.py` | 预测时点特征与未来 30 天特征构造，含星期基线 |
 | `task_features.py` | 两个任务各自的特征白名单（当前生效配置） |
 | `forecast.py` | 基础模型：训练、月度回测、全量重训、预测与导出；正式校准入口见 `correction.py` |
-| `grid_search.py` | 网格调参：复用同一批样本与回测窗口，只回测、不生成提交文件、不改 `forecast.py` 中的参数 |
-
-`grid_search.py` 细节：默认搜索 `PARAM_GRID`（8 组）；输出 `grid_search_时间戳/`，每组结果在 `trial_编号/`，汇总为 `grid_search_results.csv`，最佳参数为 `best_params.json`；可用 `--grid params.json --output-dir 目录` 指定自定义网格。回测月份属于验证集，最终评估建议另留未参与选参的窗口。

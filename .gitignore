@@ -14,16 +14,10 @@ data/
 AGENTS.md
 
 **/output_*/
+!/output_correction_migration_20261207/
 **/grid_search_*/
 **/*_test/*result*/
 
 plot_compare_test/*.png
-# plot_compare_test/*.md
-
-# holiday_compare_test/*.png
-
-calendar_reference_calibration_test/runs/
-
-holiday_phase_calibration_test/runs/
-
-long_holiday_center_distance_test/
+portability_test/runs/
+.venv/

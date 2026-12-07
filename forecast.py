@@ -22,7 +22,7 @@ from data_processing import (
 CURRENT_TIME = (
     str(datetime.now()).replace(" ", "_")[:-7].replace(":", "").replace("-", "")
 )
-OUTPUT_DIR = Path(f"output_{CURRENT_TIME}")
+OUTPUT_DIR = Path(__file__).resolve().parent / f"output_{CURRENT_TIME}"
 SUBMISSION_HEADER = False
 SEED = 2026
 

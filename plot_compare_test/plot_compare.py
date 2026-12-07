@@ -10,18 +10,18 @@ import pandas as pd
 
 PLOT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = PLOT_DIR.parent
-# 对照工程默认与本项目相邻，也可用环境变量指定位置。
-REFERENCE_DIR = Path(os.environ.get(
-    "TIANCHI_REFERENCE_DIR", PROJECT_DIR.parent / "Tianchi_Purchase_Redeem"
-)).expanduser()
+# 默认使用仓库内的参考提交；显式设置环境变量时兼容外部参考工程。
+REFERENCE_DIR = os.environ.get("TIANCHI_REFERENCE_DIR")
+REFERENCE_DIR = Path(REFERENCE_DIR).expanduser().resolve() if REFERENCE_DIR else None
 
 SUBMISSION_FILE = "tc_comp_predict_table.csv"
-BASELINE_167_RESULTS = REFERENCE_DIR / "Purchase-Redemption-Challenge-Baseline_167" / "results"
-LONG_HOLIDAY_DIR = PROJECT_DIR / "long_holiday_center_distance_test"
+REFERENCE_FILES = PLOT_DIR / "reference_submissions"
 
 FILES = [
-    (REFERENCE_DIR / "fund-flow-prediction-tianchi_162" / SUBMISSION_FILE, "fund-flow-prediction-tianchi_162"),
-    (BASELINE_167_RESULTS / "v105_restore_22_purchase.csv", "real_167"),
+    (REFERENCE_DIR / "fund-flow-prediction-tianchi_162" / SUBMISSION_FILE
+     if REFERENCE_DIR else REFERENCE_FILES / "reference_162.csv", "fund-flow-prediction-tianchi_162"),
+    (REFERENCE_DIR / "Purchase-Redemption-Challenge-Baseline_167" / "results" / "v105_restore_22_purchase.csv"
+     if REFERENCE_DIR else REFERENCE_FILES / "reference_167.csv", "real_167"),
     (PROJECT_DIR / "output_correction_migration_20261207" / SUBMISSION_FILE, "after_calibration"),
 ]
 
@@ -32,7 +32,7 @@ def load(path):
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(
-            f"找不到对比文件 {path}。若参考工程放在其他位置，请设置 TIANCHI_REFERENCE_DIR。"
+            f"找不到对比文件 {path}。请检查仓库参考提交、结果归档或 TIANCHI_REFERENCE_DIR 配置。"
         )
     df = pd.read_csv(path, header=None, names=COLS)
     df["date"] = pd.to_datetime(df["date"].astype(str), format="%Y%m%d")
@@ -60,8 +60,6 @@ def main():
     fig.suptitle("Total purchase / redeem amount comparison")
     fig.tight_layout()
     out = PLOT_DIR / "compare.png"
-    if(Path(out).exists()):
-        Path(out).unlink()
     fig.savefig(out, dpi=130)
     print("saved:", out)
 

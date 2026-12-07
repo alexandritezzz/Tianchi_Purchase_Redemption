@@ -1,0 +1,9 @@
+phase	target	event_count	day_count	empirical_percent	prior_percent	blended_percent	coefficient_percent	manual_override
+short_pre	purchase	4	24	-0.9932486682	2	0.2786634075	0	True
+short_pre	redeem	4	24	14.62301316	2	9.032356819	0.6716359988	True
+short_during	purchase	4	12	-10.75821788	-6	-8.749207984	0	True
+short_during	redeem	4	12	-4.800768601	-6	-5.316587033	-1.987273612	True
+short_post	purchase	4	23	9.377370087	3	6.597235103	0	True
+short_post	redeem	4	23	13.66886932	3	8.967461438	0	True
+long_pre	purchase	1	4	105.9575522	2	21.58907631	8.105843119	True
+long_pre	redeem	1	4	22.67623701	2	6.81696651	3.52850148	True
