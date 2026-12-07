@@ -1,2 +1,0 @@
-# 本目录额外依赖（根目录 requirements.txt 未包含，也未修改根目录文件）
-statsmodels==0.14.6

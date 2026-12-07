@@ -1,4 +1,4 @@
-# 三份 tc_comp_predict_table.csv 的买入/卖出金额曲线对比
+# 不同 tc_comp_predict_table.csv 的买入/卖出金额曲线对比
 import os
 from pathlib import Path
 
@@ -23,18 +23,9 @@ PHASE_RUNS_DIR = PROJECT_DIR / "holiday_phase_calibration_test" / "runs"
 FILES = [
     (REFERENCE_DIR / "fund-flow-prediction-tianchi_162" / SUBMISSION_FILE, "fund-flow-prediction-tianchi_162"),
     (BASELINE_167_RESULTS / "v105_restore_22_purchase.csv", "real_167"),
-    # (PROJECT_DIR / "tc_comp_predict_table_avg_162_v105.csv", "162_167_avg"),
     # (r'calendar_reference_calibration_test/runs/reference_167_162/tc_comp_predict_table.csv', "after_calibration"),
     (r'calendar_reference_calibration_test\runs\to_160_clip_4\tc_comp_predict_table.csv', "after_calibration"),
-    # 按需启用历史对照项。相似度图比较列表中的前两项。
-    # (BASELINE_167_RESULTS / SUBMISSION_FILE, "167"),
-    # (PROJECT_DIR / "output_20261204_012045" / SUBMISSION_FILE, "?_14_56_3to7"),
-    # (PROJECT_DIR / "output_20261204_123030_127.7217" / SUBMISSION_FILE, "?_14_56_7to3_127.7217"),
-    # (PROJECT_DIR / "holiday_center_distance_test" / SUBMISSION_FILE, "with_holiday_calendar"),
-    # (LONG_HOLIDAY_DIR / SUBMISSION_FILE, "with_holiday_calendar_full"),
-    # (LONG_HOLIDAY_DIR / "without_2013_national_day" / SUBMISSION_FILE, "with_holiday_calendar_full"),
     # (PHASE_RUNS_DIR / "default" / SUBMISSION_FILE, "with_holiday_calendar_calibrate"),
-    # (PROJECT_DIR / "holiday_ridge_calibration_test" / SUBMISSION_FILE, "with_holiday_calendar_calibrate_ridge"),
 ]
 
 COLS = ["date", "purchase", "redeem"]

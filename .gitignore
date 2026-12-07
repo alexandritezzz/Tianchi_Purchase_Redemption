@@ -11,7 +11,7 @@ Thumbs.db
 
 data/
 
-/AGENTS.md
+AGENTS.md
 
 **/output_*/
 **/grid_search_*/
@@ -20,7 +20,7 @@ data/
 plot_compare_test/*.png
 plot_compare_test/*.md
 
-holiday_compare_test/*.png
+# holiday_compare_test/*.png
 
 calendar_reference_calibration_test/runs/
 
