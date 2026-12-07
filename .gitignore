@@ -18,7 +18,7 @@ AGENTS.md
 **/*_test/*result*/
 
 plot_compare_test/*.png
-plot_compare_test/*.md
+# plot_compare_test/*.md
 
 # holiday_compare_test/*.png
 

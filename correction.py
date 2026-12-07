@@ -1,7 +1,8 @@
-"""对四阶段校准后的 9 月预测应用每日百分比修正。"""
+"""运行 LightGBM、四阶段校准和每日百分比修正，导出 9 月提交。"""
 
 import argparse
 import csv
+from datetime import datetime
 from decimal import Decimal
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ import re
 import pandas as pd
 
 
-TEST_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = Path(__file__).resolve().parent
 COLUMNS = ["purchase", "redeem"]
 
 
@@ -56,14 +57,19 @@ def apply_offsets(base, offsets):
     return detail
 
 
-def run(config_path, run_dir):
+def run(config_path, run_dir, base_path=None):
     config = json.loads(config_path.read_text(encoding="utf-8"), parse_float=Decimal)
     dates = pd.date_range("2014-09-01", "2014-09-30", name="report_date")
-    base = read_submission(config_path.parent / config["base"], dates)
+    if base_path is None:
+        from holiday_phase_calibration import run as run_phase
+
+        base_path = run_phase(config_path.parent / config["phase_config"], run_dir / "phase")
+    base = read_submission(Path(base_path), dates)
     detail = apply_offsets(base, config["offset_percent"])
 
     destination = run_dir / "tc_comp_predict_table.csv"
     path_data = {
+        run_dir / "correction_config.json": config_path.read_text(encoding="utf-8"),
         destination: detail[COLUMNS].to_csv(header=False, date_format="%Y%m%d", lineterminator="\n"),
         run_dir / "september_predictions.tsv": detail.to_csv(sep="\t", lineterminator="\n"),
     }
@@ -76,17 +82,20 @@ def run(config_path, run_dir):
         if not path.exists():
             with path.open("x", encoding="utf-8", newline="") as file:
                 file.write(content)
+    # 回读校验格式与全部金额，避免导出时改变取整结果。
+    pd.testing.assert_frame_equal(read_submission(destination, dates), detail[COLUMNS])
     return destination
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=TEST_DIR / "config.json")
-    parser.add_argument("--run-name", default="reference_167_daily_offset_integer")
+    parser.add_argument("--config", type=Path, default=PROJECT_DIR / "correction_config.json")
+    parser.add_argument("--run-name", default=datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
+    parser.add_argument("--base", type=Path, help="直接修正已有阶段提交，省略时重新训练并校准")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", args.run_name):
         parser.error("--run-name 仅允许字母、数字、下划线和连字符。")
-    print(run(args.config.resolve(), TEST_DIR / "runs" / args.run_name))
+    print(run(args.config.resolve(), PROJECT_DIR / f"output_correction_{args.run_name}", args.base))
 
 
 if __name__ == "__main__":

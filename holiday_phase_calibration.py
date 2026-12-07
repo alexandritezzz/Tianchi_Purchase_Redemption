@@ -5,17 +5,15 @@ from datetime import datetime
 import json
 from pathlib import Path
 import re
-import sys
 
 import numpy as np
 import pandas as pd
 
-TEST_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(TEST_DIR.parent))
+PROJECT_DIR = Path(__file__).resolve().parent
 from data_processing import TARGETS, TRAIN_END, load_daily_data, make_training_samples
 from features import make_forecast_features
 from forecast import BACKTEST_ORIGINS, evaluate, fit_models, predict_amounts
-from holiday_phase_calibration_test.calibration import (
+from calibration import (
     DAY,
     LONG_HALF_LENGTH,
     LONG_HOLIDAYS,
@@ -30,7 +28,7 @@ from holiday_phase_calibration_test.calibration import (
 
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=TEST_DIR / "config.json")
+    parser.add_argument("--config", type=Path, default=PROJECT_DIR / "holiday_phase_config.json")
     parser.add_argument("--run-name", help="结果子目录名，省略时使用当前时间")
     args = parser.parse_args()
     if args.run_name is None:
@@ -167,11 +165,9 @@ def save_results(run_dir, config, metrics, details, coefficients, future):
     )
 
 
-def main():
-    args = arguments()
-    config = json.loads(args.config.read_text(encoding="utf-8"))
+def run(config_path, run_dir):
+    config = json.loads(config_path.read_text(encoding="utf-8"))
     validate_config(config)
-    run_dir = TEST_DIR / "runs" / args.run_name
     saved_config = run_dir / "parameters.json"
     if saved_config.exists():
         previous = json.loads(saved_config.read_text(encoding="utf-8"))
@@ -205,6 +201,12 @@ def main():
     summary = metrics.loc[metrics["group"] == "event_total", columns]
     print(summary.to_string(index=False))
     print(run_dir)
+    return run_dir / "tc_comp_predict_table.csv"
+
+
+def main():
+    args = arguments()
+    run(args.config.resolve(), PROJECT_DIR / f"output_phase_{args.run_name}")
 
 
 if __name__ == "__main__":

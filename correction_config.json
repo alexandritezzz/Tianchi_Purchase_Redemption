@@ -1,5 +1,5 @@
 {
-  "base": "../holiday_phase_calibration_test/runs/reference_167_phase_limit/tc_comp_predict_table.csv",
+  "phase_config": "holiday_phase_config.json",
   "offset_percent": {
     "20140901": {"purchase": 0, "redeem": 5},
     "20140902": {"purchase": -8, "redeem": 5},

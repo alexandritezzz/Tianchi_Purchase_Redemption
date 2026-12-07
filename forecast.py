@@ -69,20 +69,6 @@ def fit_models(samples, model_params=None, label_date_end=None):
         models[target] = model
     return models
 
-# 基线和预测模型加权混合的版本
-# def predict_amounts(models, features, alpha={"purchase": 0.75, "redeem": 0.1}):
-#     prediction = pd.DataFrame(index=features.index)
-#     for target in TARGETS:
-#         correction = models[target].predict(features)
-#         correction = np.clip(correction, -3.0, 3.0)
-
-#         baseline = features[f"{target}_baseline"].to_numpy()
-#         model_values = np.maximum(
-#             np.expm1(np.log1p(baseline) + correction),
-#             0.0,
-#         )
-#         prediction[target] = (1.0 - alpha[target]) * baseline + alpha[target] * model_values
-#     return prediction
 
 def predict_amounts(models, features):
     """features：{task: 该任务的预测特征}。"""
@@ -293,9 +279,6 @@ def main():
     with open(OUTPUT_DIR / "config.json", "w", encoding="utf-8") as file:
         json.dump(config, file, ensure_ascii=False, indent=2)
 
-    # print(f"\n提交文件已生成：{submission_path}")
-    # print("\n预测前 5 行，金额单位为分：")
-    # print(submission.head().to_string(index=False))
 
 
 if __name__ == "__main__":

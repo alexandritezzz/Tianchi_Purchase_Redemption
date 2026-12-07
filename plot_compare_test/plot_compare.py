@@ -18,14 +18,11 @@ REFERENCE_DIR = Path(os.environ.get(
 SUBMISSION_FILE = "tc_comp_predict_table.csv"
 BASELINE_167_RESULTS = REFERENCE_DIR / "Purchase-Redemption-Challenge-Baseline_167" / "results"
 LONG_HOLIDAY_DIR = PROJECT_DIR / "long_holiday_center_distance_test"
-PHASE_RUNS_DIR = PROJECT_DIR / "holiday_phase_calibration_test" / "runs"
 
 FILES = [
     (REFERENCE_DIR / "fund-flow-prediction-tianchi_162" / SUBMISSION_FILE, "fund-flow-prediction-tianchi_162"),
     (BASELINE_167_RESULTS / "v105_restore_22_purchase.csv", "real_167"),
-    # (r'calendar_reference_calibration_test/runs/reference_167_162/tc_comp_predict_table.csv', "after_calibration"),
-    (r'calendar_reference_calibration_test\runs\to_160_clip_4\tc_comp_predict_table.csv', "after_calibration"),
-    # (PHASE_RUNS_DIR / "default" / SUBMISSION_FILE, "with_holiday_calendar_calibrate"),
+    (PROJECT_DIR / "output_correction_migration_20261207" / SUBMISSION_FILE, "after_calibration"),
 ]
 
 COLS = ["date", "purchase", "redeem"]

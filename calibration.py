@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from features import TARGETS
-from holiday_center_distance_test.compare import (
+from holiday_calendar import (
     DAY,
     FEATURE as SHORT_DISTANCE,
     HOLIDAYS as SHORT_HOLIDAYS,

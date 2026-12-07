@@ -1,4 +1,6 @@
 chinese_calendar==1.11.0
+ipython==9.19.1
 lightgbm==4.7.0
-numpy==2.5.4
+matplotlib==3.11.2
+numpy==2.5.3
 pandas==3.0.6
