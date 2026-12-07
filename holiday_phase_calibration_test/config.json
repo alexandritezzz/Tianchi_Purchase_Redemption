@@ -1,0 +1,25 @@
+{
+  "prior_event_weight": 3,
+  "minimum_percent": 1,
+  "maximum_percent": 10,
+  "outer_day_weight": 1.0,
+  "excluded_events": ["2013国庆"],
+  "phases": {
+    "short_pre": {
+      "purchase": {"prior_percent": 2, "override_percent": 0},
+      "redeem": {"prior_percent": 2, "override_percent": 0.6716359988}
+    },
+    "short_during": {
+      "purchase": {"prior_percent": -6, "override_percent": 0},
+      "redeem": {"prior_percent": -6, "override_percent": -1.9872736118}
+    },
+    "short_post": {
+      "purchase": {"prior_percent": 3, "override_percent": 0},
+      "redeem": {"prior_percent": 3, "override_percent": 0}
+    },
+    "long_pre": {
+      "purchase": {"prior_percent": 2, "override_percent": 8.1058431186},
+      "redeem": {"prior_percent": 2, "override_percent": 3.5285014799}
+    }
+  }
+}

@@ -44,7 +44,7 @@ def make_origin_features(daily, origin, task=None):
         for window in [7, 14, 28, 56]:
             tail = series.iloc[-window:]
             features[f"{target}_mean_{window}"] = np.log1p(tail.mean())
-            features[f"{target}_cv_{window}"] = tail.std(ddof=0) / max(tail.mean(), 1.0)
+            features[f"{target}_cv_{window}"] = tail.std(ddof=0) / max(tail.mean(), 1.0) #变异系数
 
         recent = series.iloc[-14:].mean()
         previous = series.iloc[-28:-14].mean()
